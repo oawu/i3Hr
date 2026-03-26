@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新人帳號申請</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:title" content="新人帳號申請">
+  <meta property="og:description" content="i3Data 新人帳號申請工具">
+  <meta property="og:image" content="og-image.jpg">
+  <meta property="og:type" content="website">
+  <style>[v-cloak] { display: none !important; }</style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/taipei-sans-tc/dist/Light/TaipeiSansTCBeta-Light.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/taipei-sans-tc/dist/Regular/TaipeiSansTCBeta-Regular.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/taipei-sans-tc/dist/Bold/TaipeiSansTCBeta-Bold.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hack-font@3.3.0/build/web/hack.css">
+  <link rel="stylesheet" href="shared/common.css">
+  <link rel="stylesheet" href="shared/page.css">
+</head>
+<body>
+  <div id="app" v-cloak>
+    <!-- Header -->
+    <header class="app-header">
+      <a v-if="currentRoute" href="#/" class="header-back" title="回首頁">&larr;</a>
+      <h1 @click="onTitleClick" :class="{ flip: titleFlipping }">{{ titleText }}</h1>
+      <span v-if="idle" class="zzz-container"><span>Z</span><span>z</span><span>z</span></span>
+    </header>
+
+    <!-- Content -->
+    <main class="main-content">
+      <!-- Home -->
+      <div v-if="!currentRoute" class="home-view">
+        <h2 class="home-heading">請選擇作業項目</h2>
+        <div class="home-grid">
+          <a href="#/new-hire" class="home-card">
+            <span class="home-card-icon">👤</span>
+            <span class="home-card-title">新人入職</span>
+            <span class="home-card-desc">帳號申請、信箱開通、系統權限</span>
+          </a>
+          <div class="home-card disabled">
+            <span class="home-card-icon">👋</span>
+            <span class="home-card-title">新人離職</span>
+            <span class="home-card-desc">帳號停用、權限回收、設備歸還</span>
+            <span class="home-card-badge">即將推出</span>
+          </div>
+        </div>
+      </div>
+      <!-- Tool -->
+      <component v-if="currentComponent" :is="currentComponent"></component>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>&copy; 2025-{{ new Date().getFullYear() }} i3data.tw All rights reserved.</span>
+      <span v-if="buildVersion" class="build-version">{{ buildVersion }}</span>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/vue@3"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
