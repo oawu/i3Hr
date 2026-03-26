@@ -1,5 +1,5 @@
 /**
- * 主應用邏輯 - 新人帳號申請
+ * 主應用邏輯 - i3 帳號管理
  */
 const { createApp, ref, computed, onMounted, defineAsyncComponent } = Vue;
 
@@ -7,8 +7,11 @@ const BUILD_VERSION = '__BUILD_VERSION__';
 
 // 工具註冊表
 const tools = {
-  'new-hire': { js: 'tools/new-hire/new-hire.js', css: 'tools/new-hire/new-hire.css', global: 'NewHireTool' }
+  'new-hire': { js: 'tools/new-hire/new-hire.js', css: 'tools/new-hire/new-hire.css', global: 'NewHireTool', title: '新人帳號申請' },
+  'offboarding': { js: 'tools/offboarding/offboarding.js', css: 'tools/offboarding/offboarding.css', global: 'OffboardingTool', title: '員工離職申請' }
 };
+
+const APP_TITLE = 'i3 帳號管理';
 
 // 組件快取
 const _cache = {};
@@ -59,17 +62,27 @@ function getAsyncComponent(key) {
 createApp({
   setup() {
     // 彩蛋狀態
-    const titleText = ref('新人帳號申請');
+    const titleOverride = ref('');
     const titleFlipping = ref(false);
     const idle = ref(false);
 
     // === Hash 路由 ===
     const currentRoute = ref('');
 
+    // 根據路由動態計算標題
+    const routeTitle = computed(() => {
+      const route = currentRoute.value;
+      return (route && tools[route]) ? tools[route].title : APP_TITLE;
+    });
+
+    const titleText = computed(() => titleOverride.value || routeTitle.value);
+
     function updateRoute() {
       const hash = location.hash.replace(/^#\/?/, '');
       if (hash && !tools[hash]) { location.hash = '/'; return; }
       currentRoute.value = hash;
+      // 更新瀏覽器標籤標題
+      document.title = (hash && tools[hash]) ? tools[hash].title : APP_TITLE;
     }
 
     const currentComponent = computed(() => {
@@ -124,10 +137,10 @@ createApp({
       if (titleClickCount >= 7) {
         titleClickCount = 0;
         titleFlipping.value = true;
-        titleText.value = '新人帳號申請 ✨';
+        titleOverride.value = routeTitle.value + ' ✨';
         setTimeout(() => {
           titleFlipping.value = false;
-          titleText.value = '新人帳號申請';
+          titleOverride.value = '';
         }, 2000);
       }
     }
@@ -163,7 +176,7 @@ createApp({
 
       // Console 歡迎訊息
       const ver = BUILD_VERSION.startsWith('__') ? 'dev' : BUILD_VERSION;
-      console.log('%c👤 新人帳號申請 %c' + ver, 'font-size:20px;font-weight:bold;color:#4f46e5', 'font-size:14px;color:#888');
+      console.log('%c🛠 i3 帳號管理 %c' + ver, 'font-size:20px;font-weight:bold;color:#4f46e5', 'font-size:14px;color:#888');
       console.log('%c⚡ Powered by i3data.tw', 'font-size:12px;color:#666');
     });
 

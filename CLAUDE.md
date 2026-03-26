@@ -1,16 +1,16 @@
-# 新人帳號申請 專案規範
+# i3 帳號管理 專案規範
 
 ## 專案簡介
 
-**新人帳號申請** — 單一工具 SPA，使用 Vue 3 CDN，純前端無後端、無打包工具，直接 `file:///` 開啟 `src/index.html` 即可開發。
+**i3 帳號管理** — 多工具 SPA，使用 Vue 3 CDN，純前端無後端、無打包工具，直接 `file:///` 開啟 `src/index.html` 即可開發。
 
 ## 架構
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│  👤 新人帳號申請                                       │
+│  🛠 i3 帳號管理                                       │
 ├──────────────────────────────────────────────────────┤
-│           （新人帳號申請工具組件）                     │
+│      （新人帳號申請 / 員工離職申請 工具組件）           │
 ├──────────────────────────────────────────────────────┤
 │  ©2026 i3data.tw                                     │
 └──────────────────────────────────────────────────────┘
@@ -18,9 +18,15 @@
 
 ## 工具說明
 
+### 新人入職
 四步驟表單：選擇單位 → 填寫基本資料 → 選擇申請項目 → 完成（PDF 下載 + 寄送提醒）
 
 詳細文件：[docs/new-hire.md](docs/new-hire.md)
+
+### 員工離職
+四步驟表單：選擇單位 → 填寫基本資料 → 回收項目 + 信箱處理 → 完成（PDF 下載 + 寄送提醒）
+
+詳細文件：[docs/offboarding.md](docs/offboarding.md)
 
 ## 專案結構
 
@@ -32,7 +38,8 @@ src/
 ├── shared/
 │   ├── page.css            # 頁面佈局
 │   └── common.css          # 共用樣式、CSS 變數
-└── tools/new-hire/         # 工具（.js + .css）
+├── tools/new-hire/         # 新人入職工具（.js + .css）
+└── tools/offboarding/      # 員工離職工具（.js + .css）
 docs/                       # 文件
 .github/workflows/deploy.yml  # CI/CD
 ```
@@ -46,9 +53,11 @@ docs/                       # 文件
 
 | 需求 | 修改位置 |
 |------|----------|
-| 修改部門列表 | `tools/new-hire/new-hire.js` departments |
-| 修改申請項目 | `tools/new-hire/new-hire.js` accounts reactive + items |
-| 修改 PDF 版面 | `tools/new-hire/new-hire.js` generatePdf() |
+| 修改部門列表 | `tools/new-hire/new-hire.js` 或 `tools/offboarding/offboarding.js` departments |
+| 修改入職申請項目 | `tools/new-hire/new-hire.js` accounts reactive + items |
+| 修改離職回收項目 | `tools/offboarding/offboarding.js` accounts reactive + items |
+| 修改入職 PDF 版面 | `tools/new-hire/new-hire.js` generatePdf() |
+| 修改離職 PDF 版面 | `tools/offboarding/offboarding.js` generatePdf() |
 | 修改頁面佈局樣式 | `shared/page.css` |
 | 修改共用按鈕樣式 | `shared/common.css` `.btn-*` |
 | CI/CD 部署流程 | `.github/workflows/deploy.yml` |

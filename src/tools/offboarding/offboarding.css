@@ -1,0 +1,559 @@
+/* 員工離職申請工具 — Desktop-optimized */
+
+.offboarding-tool {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+}
+
+/* Input 加大（桌機舒適填寫） */
+.offboarding-tool .input {
+  padding: 12px 16px;
+  font-size: 16px;
+}
+
+/* ========================================
+   步驟指示器
+   ======================================== */
+.offboarding-tool .step-indicator {
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+  margin-bottom: 32px;
+}
+
+.offboarding-tool .step-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.offboarding-tool .dot-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  transition: background var(--transition-normal), color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.offboarding-tool .step-dot.active .dot-num {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 0 0 5px rgba(52, 152, 219, 0.2);
+}
+
+.offboarding-tool .step-dot.done .dot-num {
+  background: var(--color-success);
+  color: #fff;
+}
+
+.offboarding-tool .dot-label {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.offboarding-tool .step-dot.active .dot-label {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* ========================================
+   步驟區塊
+   ======================================== */
+.offboarding-tool .step-section {
+  animation: fadeInUp 0.3s ease;
+}
+
+.offboarding-tool .section-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  margin-bottom: 24px;
+}
+
+/* ========================================
+   Step 1: 單位卡片 Grid
+   ======================================== */
+.offboarding-tool .dept-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.offboarding-tool .dept-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 22px 16px;
+  background: var(--color-bg-card);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition-normal), background var(--transition-normal), color var(--transition-normal), box-shadow var(--transition-normal);
+  user-select: none;
+}
+
+.offboarding-tool .dept-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.offboarding-tool .dept-name {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.offboarding-tool .dept-card:hover {
+  border-color: var(--color-primary);
+  background: rgba(52, 152, 219, 0.04);
+}
+
+.offboarding-tool .dept-card.active {
+  border-color: var(--color-primary);
+  background: rgba(52, 152, 219, 0.08);
+  color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+}
+
+.offboarding-tool .custom-dept-wrap {
+  margin-bottom: 20px;
+}
+
+.offboarding-tool .custom-dept-wrap .input {
+  width: 100%;
+}
+
+/* ========================================
+   Step 2: 表單
+   ======================================== */
+.offboarding-tool .form-group {
+  margin-bottom: 22px;
+}
+
+.offboarding-tool .form-group.compact {
+  margin-bottom: 14px;
+}
+
+.offboarding-tool .form-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-dark);
+  margin-bottom: 4px;
+}
+
+.offboarding-tool .field-desc {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+
+.offboarding-tool .input-with-btn {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.offboarding-tool .input-with-btn .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.offboarding-tool .btn-sm {
+  padding: 10px 18px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.offboarding-tool .required {
+  color: var(--color-danger);
+}
+
+.offboarding-tool .form-group .input {
+  width: 100%;
+}
+
+.offboarding-tool .field-error {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--color-danger);
+}
+
+/* ========================================
+   Step 3: 回收項目列表
+   ======================================== */
+.offboarding-tool .account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 24px;
+}
+
+.offboarding-tool .account-item {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.offboarding-tool .account-item:hover {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* 自訂 Checkbox */
+.offboarding-tool .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.offboarding-tool .checkbox-label input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.offboarding-tool .checkbox-label input[type="checkbox"]:checked {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.offboarding-tool .checkbox-label input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+
+.offboarding-tool .checkbox-label input[type="checkbox"]:hover {
+  border-color: var(--color-primary);
+}
+
+.offboarding-tool .checkbox-label input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.offboarding-tool .sub-options {
+  margin-top: 14px;
+  padding-left: 32px;
+  animation: fadeInUp 0.2s ease;
+}
+
+/* 自訂 Radio */
+.offboarding-tool .radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 16px;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 8px 18px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+  user-select: none;
+}
+
+.offboarding-tool .radio-label:hover {
+  border-color: var(--color-primary);
+}
+
+.offboarding-tool .radio-label input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  transition: border-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.offboarding-tool .radio-label input[type="radio"]:checked {
+  border-color: var(--color-primary);
+}
+
+.offboarding-tool .radio-label input[type="radio"]:checked::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-primary);
+  border-radius: 50%;
+}
+
+.offboarding-tool .radio-label input[type="radio"]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.offboarding-tool .radio-label:has(input:checked) {
+  border-color: var(--color-primary);
+  background: rgba(52, 152, 219, 0.06);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* ========================================
+   Tag Input
+   ======================================== */
+.offboarding-tool .tag-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.offboarding-tool .tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.offboarding-tool .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.offboarding-tool .tag-remove {
+  cursor: pointer;
+  font-size: 17px;
+  line-height: 1;
+  opacity: 0.7;
+  transition: opacity var(--transition-fast);
+}
+
+.offboarding-tool .tag-remove:hover {
+  opacity: 1;
+}
+
+.offboarding-tool .tag-input {
+  width: 100%;
+}
+
+/* ========================================
+   信箱轉移區塊
+   ======================================== */
+.offboarding-tool .email-transfer-title {
+  margin-top: 32px;
+}
+
+.offboarding-tool .email-transfer-block {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.offboarding-tool .transfer-options {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.offboarding-tool .transfer-sub-options {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ========================================
+   步驟操作按鈕
+   ======================================== */
+.offboarding-tool .step-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* ========================================
+   Step 4: 完成
+   ======================================== */
+.offboarding-tool .done-card {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.offboarding-tool .done-icon {
+  font-size: 56px;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+
+.offboarding-tool .done-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  margin-bottom: 6px;
+}
+
+.offboarding-tool .done-desc {
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+
+.offboarding-tool .summary-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.offboarding-tool .summary-heading {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  margin-bottom: 14px;
+}
+
+.offboarding-tool .summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px 0;
+  font-size: 15px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.offboarding-tool .summary-row:last-child {
+  border-bottom: none;
+}
+
+.offboarding-tool .summary-label {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  margin-right: 16px;
+}
+
+.offboarding-tool .summary-row > span:last-child {
+  text-align: right;
+  word-break: break-word;
+}
+
+.offboarding-tool .reminder-card {
+  background: #fffbea;
+  border: 1px solid #f0d97a;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.offboarding-tool .reminder-icon {
+  font-size: 28px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.offboarding-tool .reminder-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #92650a;
+  margin-bottom: 14px;
+}
+
+.offboarding-tool .reminder-list {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 15px;
+  color: #6b5000;
+  line-height: 1.8;
+}
+
+.offboarding-tool .reminder-list strong {
+  color: #92650a;
+}
+
+/* ========================================
+   RWD
+   ======================================== */
+@media (max-width: 480px) {
+  .offboarding-tool {
+    padding: var(--spacing-md);
+  }
+
+  .offboarding-tool .input {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+
+  .offboarding-tool .dept-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .offboarding-tool .step-indicator {
+    gap: var(--spacing-lg);
+  }
+
+  .offboarding-tool .dot-num {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .offboarding-tool .dot-label {
+    font-size: 11px;
+  }
+
+  .offboarding-tool .step-actions {
+    flex-direction: column-reverse;
+  }
+
+  .offboarding-tool .step-actions .btn {
+    width: 100%;
+  }
+
+  .offboarding-tool .input-with-btn {
+    flex-direction: column;
+  }
+
+  .offboarding-tool .input-with-btn .btn-sm {
+    width: 100%;
+  }
+
+  .offboarding-tool .radio-label {
+    margin-right: var(--spacing-sm);
+  }
+}

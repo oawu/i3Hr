@@ -3,40 +3,41 @@
  * 三步驟表單：選擇單位 → 填寫基本資料 → 選擇申請項目 → 產生 PDF
  */
 
-// 模組快取：fontkit 與字型只下載一次
-let _fontkitLoaded = false;
-let _cachedFontBytes = null;
+// 共用快取：fontkit / 字型 / pinyin 跨工具共享，避免重複下載
+if (!window._sharedPdfCache) {
+  window._sharedPdfCache = { fontkitLoaded: false, fontBytes: null, pinyinLoaded: false };
+}
 
 async function ensureFontkit() {
-  if (_fontkitLoaded) return;
-  if (document.querySelector('script[src*="fontkit"]')) { _fontkitLoaded = true; return; }
+  const c = window._sharedPdfCache;
+  if (c.fontkitLoaded) return;
+  if (document.querySelector('script[src*="fontkit"]')) { c.fontkitLoaded = true; return; }
   await new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = 'https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js';
-    s.onload = () => { _fontkitLoaded = true; resolve(); };
+    s.onload = () => { c.fontkitLoaded = true; resolve(); };
     s.onerror = () => reject(new Error('fontkit 載入失敗'));
     document.body.appendChild(s);
   });
 }
 
 async function fetchFont() {
-  if (_cachedFontBytes) return _cachedFontBytes;
+  const c = window._sharedPdfCache;
+  if (c.fontBytes) return c.fontBytes;
   const res = await fetch('https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf');
   if (!res.ok) throw new Error('字型下載失敗 (' + res.status + ')');
-  _cachedFontBytes = await res.arrayBuffer();
-  return _cachedFontBytes;
+  c.fontBytes = await res.arrayBuffer();
+  return c.fontBytes;
 }
 
-// 拼音轉換
-let _pinyinLoaded = false;
-
 async function ensurePinyin() {
-  if (_pinyinLoaded) return;
-  if (window.pinyinPro) { _pinyinLoaded = true; return; }
+  const c = window._sharedPdfCache;
+  if (c.pinyinLoaded) return;
+  if (window.pinyinPro) { c.pinyinLoaded = true; return; }
   await new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/pinyin-pro@3.28.0/dist/index.js';
-    s.onload = () => { _pinyinLoaded = true; resolve(); };
+    s.onload = () => { c.pinyinLoaded = true; resolve(); };
     s.onerror = () => reject(new Error('拼音庫載入失敗'));
     document.body.appendChild(s);
   });
