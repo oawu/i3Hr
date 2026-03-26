@@ -94,6 +94,12 @@ const OffboardingTool = {
         <input class="input" type="email" v-model.trim="personalEmail" placeholder="oa.wu@gmail.com">
         <p class="field-error" v-if="errors.personalEmail">{{ errors.personalEmail }}</p>
       </div>
+      <div class="form-group">
+        <label class="form-label">業務交接人 <span class="required">*</span></label>
+        <p class="field-desc">負責接手工作的同事姓名</p>
+        <input class="input" v-model.trim="handoverPerson" placeholder="王小明">
+        <p class="field-error" v-if="errors.handoverPerson">{{ errors.handoverPerson }}</p>
+      </div>
       <div class="step-actions">
         <button class="btn btn-secondary" @click="currentStep = 1">上一步</button>
         <button class="btn btn-primary" @click="validateAndGoStep3">下一步</button>
@@ -204,6 +210,24 @@ const OffboardingTool = {
         <div class="account-item">
           <label class="checkbox-label"><input type="checkbox" v-model="accounts.businessCard"> 工作名片 — 回收</label>
         </div>
+
+        <!-- 10. 其他系統 -->
+        <div class="account-item">
+          <label class="checkbox-label"><input type="checkbox" v-model="accounts.otherSystems"> 其他系統</label>
+          <div v-if="accounts.otherSystems" class="sub-options">
+            <div class="tag-input-wrap">
+              <div class="tags-row" v-if="otherSystemTags.length">
+                <span v-for="(tag, i) in otherSystemTags" :key="i" class="tag">
+                  {{ tag }} <span class="tag-remove" @click="removeOtherSystemTag(i)">&times;</span>
+                </span>
+              </div>
+              <div class="input-with-btn">
+                <input class="input tag-input" v-model="newOtherSystemTag" placeholder="輸入系統名稱" @keydown.enter.prevent="addOtherSystemTag">
+                <button class="btn btn-secondary btn-sm" :disabled="!newOtherSystemTag.trim()" @click="addOtherSystemTag">新增</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- 信箱轉移處理（僅勾選公司信箱時顯示） -->
@@ -264,6 +288,7 @@ const OffboardingTool = {
         <div class="summary-row"><span class="summary-label">最後在職日</span><span>{{ leaveDate }}</span></div>
         <div class="summary-row" v-if="phone"><span class="summary-label">手機號碼</span><span>{{ phone }}</span></div>
         <div class="summary-row" v-if="personalEmail"><span class="summary-label">私人信箱</span><span>{{ personalEmail }}</span></div>
+        <div class="summary-row"><span class="summary-label">業務交接人</span><span>{{ handoverPerson }}</span></div>
         <div class="summary-row"><span class="summary-label">回收項目</span><span>{{ checkedItemsText }}</span></div>
         <div class="summary-row" v-if="accounts.companyEmail"><span class="summary-label">信箱處理</span><span>{{ emailTransferSummary }}</span></div>
       </div>
@@ -323,7 +348,8 @@ const OffboardingTool = {
     const leaveDate = ref('');
     const phone = ref('');
     const personalEmail = ref('');
-    const errors = reactive({ chineseName: '', englishName: '', leaveDate: '', phone: '', personalEmail: '', step3: '' });
+    const handoverPerson = ref('');
+    const errors = reactive({ chineseName: '', englishName: '', leaveDate: '', phone: '', personalEmail: '', handoverPerson: '', step3: '' });
 
     function onEnglishInput() {
       englishName.value = englishName.value.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -336,6 +362,7 @@ const OffboardingTool = {
       errors.leaveDate = '';
       errors.phone = '';
       errors.personalEmail = '';
+      errors.handoverPerson = '';
 
       if (!chineseName.value) { errors.chineseName = '請輸入中文名稱'; valid = false; }
       if (!englishName.value) { errors.englishName = '請輸入英文名稱'; valid = false; }
@@ -345,6 +372,7 @@ const OffboardingTool = {
 
       if (phone.value && !/^09\d{8}$/.test(phone.value)) { errors.phone = '手機格式：09 開頭共 10 碼'; valid = false; }
       if (personalEmail.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(personalEmail.value)) { errors.personalEmail = '信箱格式不正確'; valid = false; }
+      if (!handoverPerson.value) { errors.handoverPerson = '請輸入業務交接人'; valid = false; }
 
       return valid;
     }
@@ -366,7 +394,8 @@ const OffboardingTool = {
       barcode: false,
       specialSoftware: false,
       vpn: false,
-      businessCard: false
+      businessCard: false,
+      otherSystems: false
     });
 
     const accountIds = reactive({
@@ -394,6 +423,21 @@ const OffboardingTool = {
       softwareTags.value.splice(index, 1);
     }
 
+    const otherSystemTags = ref([]);
+    const newOtherSystemTag = ref('');
+
+    function addOtherSystemTag() {
+      const tag = newOtherSystemTag.value.trim();
+      if (tag && !otherSystemTags.value.includes(tag)) {
+        otherSystemTags.value.push(tag);
+      }
+      newOtherSystemTag.value = '';
+    }
+
+    function removeOtherSystemTag(index) {
+      otherSystemTags.value.splice(index, 1);
+    }
+
     // === 信箱轉移 ===
     const emailTransfer = ref('');
     const transferTarget = ref('');
@@ -418,6 +462,9 @@ const OffboardingTool = {
       }
       if (accounts.specialSoftware && !softwareTags.value.length) {
         msgs.push('請新增至少一項需回收的特殊軟體');
+      }
+      if (accounts.otherSystems && !otherSystemTags.value.length) {
+        msgs.push('請新增至少一項其他系統');
       }
 
       // 信箱轉移驗證（僅勾選公司信箱時）
@@ -490,7 +537,8 @@ const OffboardingTool = {
           '英文名稱：' + englishName.value,
           '最後在職日：' + leaveDate.value,
           '手機號碼：' + (phone.value || '（未填）'),
-          '私人信箱：' + (personalEmail.value || '（未填）')
+          '私人信箱：' + (personalEmail.value || '（未填）'),
+          '業務交接人：' + handoverPerson.value
         ];
         for (const line of infoLines) {
           drawText(line, margin + 10, y - 11, 11);
@@ -513,7 +561,8 @@ const OffboardingTool = {
           { key: 'barcode', label: 'Barcode 帳號 — 停用', extra: accounts.barcode && accountIds.barcode ? ' (' + accountIds.barcode + ')' : '' },
           { key: 'specialSoftware', label: '特殊軟體 — 回收授權', extra: accounts.specialSoftware && softwareTags.value.length ? '：' + softwareTags.value.join(', ') : '' },
           { key: 'vpn', label: 'VPN 帳號 — 停用', extra: accounts.vpn && accountIds.vpn ? ' (' + accountIds.vpn + ')' : '' },
-          { key: 'businessCard', label: '工作名片 — 回收' }
+          { key: 'businessCard', label: '工作名片 — 回收' },
+          { key: 'otherSystems', label: '其他系統', extra: accounts.otherSystems && otherSystemTags.value.length ? '：' + otherSystemTags.value.join(', ') : '' }
         ];
 
         const checkSize = 10;
@@ -573,7 +622,7 @@ const OffboardingTool = {
         drawText('\u25A0 簽核欄', margin, y - 13, 13);
         y -= 28;
 
-        const signLines = ['製表人', '部門主管', '資訊長', '執行長'];
+        const signLines = ['製表人', '交接人', '部門主管', '資訊長', '執行長'];
         for (const role of signLines) {
           drawText(role + '：________________    日期：______________', margin + 10, y - 11, 11);
           y -= 26;
@@ -608,7 +657,8 @@ const OffboardingTool = {
         barcode: 'Barcode 帳號',
         specialSoftware: '特殊軟體' + (softwareTags.value.length ? '（' + softwareTags.value.join('、') + '）' : ''),
         vpn: 'VPN 帳號',
-        businessCard: '工作名片'
+        businessCard: '工作名片',
+        otherSystems: '其他系統' + (otherSystemTags.value.length ? '（' + otherSystemTags.value.join('、') + '）' : '')
       };
       const selected = Object.keys(accounts).filter(k => accounts[k]).map(k => labels[k]);
       return selected.length ? selected.join('、') : '（無）';
@@ -633,10 +683,13 @@ const OffboardingTool = {
       leaveDate.value = '';
       phone.value = '';
       personalEmail.value = '';
+      handoverPerson.value = '';
       Object.keys(accounts).forEach(k => accounts[k] = false);
       Object.keys(accountIds).forEach(k => accountIds[k] = '');
       softwareTags.value = [];
       newSoftwareTag.value = '';
+      otherSystemTags.value = [];
+      newOtherSystemTag.value = '';
       emailTransfer.value = '';
       transferTarget.value = '';
       noTransferAction.value = '';
@@ -645,9 +698,10 @@ const OffboardingTool = {
 
     return {
       currentStep, departments, selectedDept, customDept, selectDept, canGoStep2, goStep2IfValid, finalDept,
-      chineseName, englishName, leaveDate, todayDate, phone, personalEmail, errors,
+      chineseName, englishName, leaveDate, todayDate, phone, personalEmail, handoverPerson, errors,
       onEnglishInput, validateAndGoStep3,
       accounts, accountIds, softwareTags, newSoftwareTag, addSoftwareTag, removeSoftwareTag,
+      otherSystemTags, newOtherSystemTag, addOtherSystemTag, removeOtherSystemTag,
       emailTransfer, transferTarget, noTransferAction, noTransferNote,
       pdfGenerating, generatePdf,
       checkedItemsText, emailTransferSummary, resetForm
