@@ -28,7 +28,7 @@ jobs:
           sed -i "s/__BUILD_VERSION__/${GIT_SHA}/g" src/sw.js
 
           # 建立目錄結構
-          mkdir -p dist/shared dist/tools/new-hire
+          mkdir -p dist/shared dist/tools/new-hire dist/tools/offboarding
 
           # 授權註解
           JS_HEADER='/**
@@ -62,6 +62,9 @@ jobs:
           npx terser src/tools/new-hire/new-hire.js -c -m --ecma 2020 -o /tmp/new-hire.min.js
           echo "$JS_HEADER" > dist/tools/new-hire/new-hire.js && cat /tmp/new-hire.min.js >> dist/tools/new-hire/new-hire.js
 
+          npx terser src/tools/offboarding/offboarding.js -c -m --ecma 2020 -o /tmp/offboarding.min.js
+          echo "$JS_HEADER" > dist/tools/offboarding/offboarding.js && cat /tmp/offboarding.min.js >> dist/tools/offboarding/offboarding.js
+
           # 壓縮 CSS
           npx clean-css-cli -o /tmp/common.min.css src/shared/common.css
           echo "$CSS_HEADER" > dist/shared/common.css && cat /tmp/common.min.css >> dist/shared/common.css
@@ -71,6 +74,9 @@ jobs:
 
           npx clean-css-cli -o /tmp/new-hire.min.css src/tools/new-hire/new-hire.css
           echo "$CSS_HEADER" > dist/tools/new-hire/new-hire.css && cat /tmp/new-hire.min.css >> dist/tools/new-hire/new-hire.css
+
+          npx clean-css-cli -o /tmp/offboarding.min.css src/tools/offboarding/offboarding.css
+          echo "$CSS_HEADER" > dist/tools/offboarding/offboarding.css && cat /tmp/offboarding.min.css >> dist/tools/offboarding/offboarding.css
 
           # 壓縮 HTML
           npx html-minifier --collapse-whitespace --remove-comments --remove-redundant-attributes --remove-script-type-attributes --remove-style-link-type-attributes --use-short-doctype src/index.html -o /tmp/index.min.html
